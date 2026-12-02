@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Temple India Emblem">
+  <path d="M10 56V30C10 19.5 19.8 11.2 32 7C44.2 11.2 54 19.5 54 30V56" stroke="#A8793C" stroke-width="2" stroke-linecap="round"/>
+  <path d="M6 56H58" stroke="#701D2D" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M32 3.5V7" stroke="#A8793C" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="11.5" r="2" fill="#A8793C"/>
+  <path d="M23 22H41M20 29H44M17 36H47" stroke="#701D2D" stroke-width="2" stroke-linecap="round"/>
+  <path d="M25 16L32 13L39 16L42 22L45 29L48 36L50 56H14L16 36L19 29L22 22L25 16Z" stroke="#701D2D" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M26 56V44C26 40.6863 28.6863 38 32 38C35.3137 38 38 40.6863 38 44V56" fill="#701D2D"/>
+  <path d="M32 43C33.4 45.2 34 46.8 34 48.2C34 49.4 33.1 50.4 32 50.4C30.9 50.4 30 49.4 30 48.2C30 46.8 30.6 45.2 32 43Z" fill="#FBF7EF"/>
+</svg>
+
