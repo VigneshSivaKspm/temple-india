@@ -14,13 +14,13 @@ import { DestinationDetailPage } from "./pages/DestinationDetailPage.tsx";
 import { HotelDetailPage } from "./pages/HotelDetailPage.tsx";
 import { ContactPage } from "./pages/ContactPage.tsx";
 import { LegalPage } from "./pages/LegalPage.tsx";
-import { AdminPage } from "./pages/AdminPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
-import type { PublicCatalogData } from "./lib/types.ts";
+import { Seo } from "./components/Seo.tsx";
 
-export function App({ initialData }: { initialData: PublicCatalogData }) {
+export function App() {
   return (
-    <CatalogProvider initialData={initialData}>
+    <CatalogProvider>
+      <Seo />
       <Layout>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -49,7 +49,6 @@ export function App({ initialData }: { initialData: PublicCatalogData }) {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />
           <Route path="/terms" element={<LegalPage type="terms" />} />
-          <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Layout>

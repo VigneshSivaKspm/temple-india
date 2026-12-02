@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, Phone, X, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { Menu, Phone, X, ArrowUpRight } from "lucide-react";
 import { useCatalog } from "../context/CatalogContext.tsx";
 
 const TOP_NAV_ITEMS = [
@@ -447,13 +447,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   Terms &amp; Conditions
                 </Link>
               ) : null}
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-1 text-[#A8793C] hover:text-white"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Editorial Studio</span>
-              </Link>
             </div>
           </div>
         </div>

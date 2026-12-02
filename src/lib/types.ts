@@ -173,27 +173,6 @@ export type EnquiryType =
   | "homam-pooja"
   | "hotel-stay";
 
-export type EnquiryStatus = "new" | "contacted" | "confirmed" | "archived";
-
-export interface EnquiryRecord {
-  id: string;
-  referenceCode: string;
-  enquiryType: EnquiryType;
-  name: string;
-  phone: string;
-  email: string | null;
-  targetSlug: string | null;
-  targetLabel: string | null;
-  destinationSlug: string | null;
-  details: Record<string, string | number | boolean | undefined>;
-  message: string;
-  status: EnquiryStatus;
-  deliveryStatus: "stored_pending_notification" | "forwarded_webhook" | "forwarded_email";
-  dedupHash: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface ApprovedTestimonial {
   quote: string;
   author: string;

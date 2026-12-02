@@ -10,6 +10,7 @@ import {
 import { useCatalog } from "../context/CatalogContext.tsx";
 import type { EnquiryType } from "../lib/types.ts";
 import { formatTelHref } from "./Layout.tsx";
+import { buildWhatsAppUrl, submitEnquiry } from "../lib/enquiry.ts";
 
 export interface EnquiryFormProps {
   defaultEnquiryType?: EnquiryType;
@@ -72,12 +73,13 @@ export function EnquiryForm({
   const [renderedAt] = useState(() => Date.now());
 
   const [step, setStep] = useState<"edit" | "review" | "submitted">("edit");
+  const [delivered, setDelivered] = useState(false);
+  const [whatsAppUrl, setWhatsAppUrl] = useState("");
   const [enquiryType, setEnquiryType] = useState<EnquiryType>(defaultEnquiryType);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [destinationSlug, setDestinationSlug] = useState(prefilledDestinationSlug ?? "");
-  const [targetSlug, setTargetSlug] = useState(prefilledTargetSlug ?? "");
   const [targetLabel, setTargetLabel] = useState(prefilledTargetLabel ?? "");
 
   // Context-specific fields
@@ -117,7 +119,6 @@ export function EnquiryForm({
   // Sync incoming prefill props when route changes
   useEffect(() => {
     setEnquiryType(defaultEnquiryType);
-    setTargetSlug(prefilledTargetSlug ?? "");
     setTargetLabel(prefilledTargetLabel ?? "");
     setDestinationSlug(prefilledDestinationSlug ?? "");
   }, [
@@ -220,53 +221,34 @@ export function EnquiryForm({
     setSubmitError(null);
 
     try {
-      const response = await fetch("/api/enquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          enquiryType,
-          name: name.trim(),
-          phone: phone.trim(),
-          email: email.trim() || null,
-          targetSlug: targetSlug || null,
-          targetLabel: targetLabel || null,
-          destinationSlug: destinationSlug || null,
-          details: buildDetailsPayload(),
-          message: message.trim(),
-          companyFax: honeypot,
-          renderedAt,
-        }),
+      if (honeypot.trim() || Date.now() - renderedAt < 350) {
+        setSubmitError("Please take a moment to review your details before submitting.");
+        return;
+      }
+
+      const result = await submitEnquiry({
+        enquiryType,
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email.trim() || null,
+        targetLabel: targetLabel || null,
+        destinationSlug: destinationSlug || null,
+        details: buildDetailsPayload(),
+        message: message.trim(),
       });
 
-      const data = (await response.json()) as {
-        ok?: boolean;
-        referenceCode?: string;
-        existingReferenceCode?: string;
-        error?: string;
-      };
-
-      if (response.status === 409) {
-        setSubmitError(
-          `A matching enquiry was already received recently (Reference: ${
-            data.existingReferenceCode || "recorded"
-          }). You may edit your message or call ${catalog.settings.primaryPhone}.`
-        );
-        return;
-      }
-
-      if (!response.ok || !data.ok || !data.referenceCode) {
-        setSubmitError(
-          data.error ||
-            `We could not record your enquiry right now. Your inputs have been preserved — please retry or call ${catalog.settings.primaryPhone}.`
-        );
-        return;
-      }
-
-      setSubmittedReference(data.referenceCode);
+      setSubmittedReference(result.referenceCode);
+      setDelivered(result.delivered);
+      setWhatsAppUrl(
+        buildWhatsAppUrl(
+          catalog.settings.whatsappNumber || catalog.settings.primaryPhone,
+          result.text
+        )
+      );
       setStep("submitted");
     } catch {
       setSubmitError(
-        `Network error while sending your enquiry. Your details are still here — please check your connection and try again, or call ${catalog.settings.primaryPhone}.`
+        `We could not send your enquiry right now. Your details are still here — please retry or call ${catalog.settings.primaryPhone}.`
       );
     } finally {
       setIsSubmitting(false);
@@ -295,10 +277,12 @@ export function EnquiryForm({
           />
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A8793C]">
-              Enquiry Recorded
+              {delivered ? "Enquiry Recorded" : "One Last Step"}
             </p>
             <h3 className="mt-1 font-display text-2xl font-semibold text-[#241B18]">
-              Thank you, {name}. Your request has been received.
+              {delivered
+                ? `Thank you, ${name}. Your request has been received.`
+                : `Thank you, ${name}. Send your enquiry on WhatsApp to reach our team.`}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#5A4B44]">
               Reference Code:{" "}
@@ -312,6 +296,14 @@ export function EnquiryForm({
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-[#DFD3BF] bg-[#FBF7EF] p-4">
+          <a
+            href={whatsAppUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#2E6B42] px-4 py-2 text-sm font-medium text-white hover:bg-[#245535]"
+          >
+            <span>{delivered ? "Also send on WhatsApp" : "Send on WhatsApp"}</span>
+          </a>
           <a
             href={formatTelHref(catalog.settings.primaryPhone)}
             className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#701D2D] px-4 py-2 text-sm font-medium text-white hover:bg-[#541421]"

@@ -5,7 +5,7 @@ import type {
   Hotel,
   PilgrimageTour,
   SiteSettings,
-} from "../types.ts";
+} from "../lib/types.ts";
 
 export const INITIAL_SITE_SETTINGS: Omit<SiteSettings, "id" | "updatedAt"> = {
   siteName: "Temple India",

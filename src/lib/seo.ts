@@ -347,19 +347,6 @@ export function resolveRouteSeo(
     };
   }
 
-  if (cleanPath === "/admin" || cleanPath.startsWith("/admin/")) {
-    return {
-      title: "Editorial Studio | Temple India CMS",
-      description: "Internal content management studio for Temple India.",
-      canonicalPath: "/admin",
-      ogImage: defaultOg,
-      noindex: true,
-      statusCode: 200,
-      breadcrumbs: [{ name: "Admin", path: "/admin" }],
-      jsonLd: [],
-    };
-  }
-
   return notFoundMeta(cleanPath, catalog, baseUrl, defaultOg);
 }
 
@@ -384,43 +371,6 @@ function notFoundMeta(
 function resolveAbsoluteMedia(url: string, baseUrl: string): string {
   if (url.startsWith("http://") || url.startsWith("https://")) return url;
   return `${baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
-}
-
-export function renderHeadTags(meta: RouteSeoMeta, siteUrl: string): string {
-  const baseUrl = normalizeBaseUrl(siteUrl);
-  const canonicalUrl = `${baseUrl}${meta.canonicalPath === "/" ? "" : meta.canonicalPath}`;
-  const esc = (s: string) =>
-    s
-      .replace(/&/g, "&amp;")
-      .replace(/"/g, "&quot;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-
-  const lines = [
-    `<title>${esc(meta.title)}</title>`,
-    `<meta name="description" content="${esc(meta.description)}" />`,
-    `<link rel="canonical" href="${esc(canonicalUrl)}" />`,
-    meta.noindex
-      ? `<meta name="robots" content="noindex, nofollow" />`
-      : `<meta name="robots" content="index, follow" />`,
-    `<meta property="og:site_name" content="Temple India" />`,
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:title" content="${esc(meta.title)}" />`,
-    `<meta property="og:description" content="${esc(meta.description)}" />`,
-    `<meta property="og:url" content="${esc(canonicalUrl)}" />`,
-    `<meta property="og:image" content="${esc(meta.ogImage)}" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${esc(meta.title)}" />`,
-    `<meta name="twitter:description" content="${esc(meta.description)}" />`,
-    `<meta name="twitter:image" content="${esc(meta.ogImage)}" />`,
-  ];
-
-  for (const schema of meta.jsonLd) {
-    const safeJson = JSON.stringify(schema).replace(/</g, "\\u003c");
-    lines.push(`<script type="application/ld+json">${safeJson}</script>`);
-  }
-
-  return lines.join("\n    ");
 }
 
 export function generateSitemapXml(catalog: PublicCatalogData, siteUrl: string): string {
